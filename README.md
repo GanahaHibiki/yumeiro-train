@@ -1,78 +1,112 @@
 # 梦色列车 · Little trip around the world
 
-首版 Next.js + TypeScript + PostgreSQL 源码，品牌名称 **「梦色列车」**（取自《偶像大师 Million Live!》箱崎星梨花角色曲「夢色トレーン」），副标题 **“Little trip around the world”**（取自水濑伊织 & 艾米莉同名组合曲），面向 QNAP NAS（QTS 5.x）的 Docker 局域网部署。数据库和图片存NAS；个人账号、中文响应式页面，Web/API同源。
+一个面向个人自托管部署的旅行计划与目的地收藏 Web 应用（适配桌面与手机浏览器），支持通过地图和列表整理想去的目的地、上传私有图片、并编排多城市旅行行程。
 
-## 当前状态（重要）
+## 核心功能
 
-**源码已实现，但尚未验证为可运行/可部署版本。**
+- **目的地收藏与分类**：按国家 + 城市（可选地区）整理目的地，支持美食 / 景点 / 活动 / 购物 / 其他分类，记录营业时间、目标商品详情与多币种预计费用（原币种展示，不混币种加总）。
+- **自定义旅行地点**：支持直接输入新的国家 + 城市（可选地区），经地图行政区候选确认后入库，并自动关联城市与下级地区筛选范围。
+- **MapLibre 地图总览与选点**：
+  - 全屏悬浮地图总览，以缩略图气泡图钉展示未归档目的地，点击弹出基本信息 Popover（支持查看详情、加入计划、打卡、归档）。
+  - 支持地图内搜索店名 / 地址选点、点击地图任意位置实时反查更换选点信息，以及搜索无结果时自动回退至城市中心代表坐标。
+  - 默认采用免 Key 开放地图方案（OpenFreeMap + Photon / Nominatim），并预留高德（`AMAP_WEB_KEY`）与自定义底图样式（`NEXT_PUBLIC_MAP_STYLE_URL`）扩展。
+- **目的地图片管理**：私有目录存储与账号鉴权读取；完整等比展示不裁剪；手机高像素照片自动双层等比压缩（前端原生预压缩 + 后端自适应压缩，输出最长边 ≤ 2400px、≤ 10 MiB 的 WebP，自动去 EXIF 隐私元数据）。
+- **旅行计划编排**：支持单个计划关联多个旅行地点、按时间与完成状态四组自动排序、重复添加目的地条目、维护计划时间/时区/预计停留、上下按钮调整顺序，以及手动维护相邻目的地间交通耗时、方式与原币种费用。
+- **个人账号隔离**：本地账号密码登录（scrypt 加盐哈希 + 数据库会话 Cookie），无公开注册入口，支持多受信任 `APP_ORIGIN` 白名单。
 
-- 已通过：34项Node规则/回归/地理编码/多Origin/图片压缩测试、TypeScript类型检查（`npm run typecheck`）、Next.js 16 生产构建（`npm run build`）、脚本语法与文档一致性检查；本地PG16.16容器与项目凭证连接已核验。
-- 已实现地图与地点功能（v0.6.0）：基于 `maplibre-gl` + `@vis.gl/react-maplibre` 实现地图总览、缩略图气泡图钉与 Popover、地图内搜索店名/地址选点、点击地图实时更换选点信息、用户自定义输入国家+城市（+可选地区）并确认地图行政区候选入库（`DEC-018`），以及无结果城市中心回退。
-- 当前登录503根因已确认：运行中的Next进程若未注入DATABASE_URL（health返回DB_NOT_CONFIGURED），请停止旧Web服务并使用 `npm run local:dev` 重启，访问 `http://localhost:3000`。
-- 未验证：NAS 实机 Docker/Portainer 部署、LAN HTTPS 证书实测、备份恢复演练与商业地图 Key 实测。
-- 公网访问已获批延期，不包含在本次实现中。
+## 技术栈
 
-应用源码版本0.1.0；需求/设计配套版本0.7.1。不要在NAS实机门禁通过前宣称已在NAS部署完成。
+- **前端 / 服务端**：Next.js 16 (App Router) + React 19 + TypeScript + Node.js 22
+- **地图**：MapLibre GL JS (`maplibre-gl` + `@vis.gl/react-maplibre`)
+- **数据库 / 图片处理**：PostgreSQL 16 (`pg`) + `sharp`
+- **容器与代理**：Docker Compose + Caddy（内网 HTTPS）
 
-## 源码功能
+## 本地开发与启动
 
-- 本地账号密码登录、数据库会话、个人数据隔离，无公开注册。
-- 目的地列表/详情/编辑，内置旅行地点、地图点击选点、地址查询候选确认与无结果城市中心回退，打卡/归档与筛选。
-- MapLibre 地图总览、缩略图气泡图钉与基本信息 Popover。
-- 营业时间/商品文本、多项原币种费用、NAS私有图片上传/鉴权读取。
-- 多地点计划、可空名称/日期、完成状态、四组排序。
-- 重复目的地条目、时间/时区/停留、上下排序、相邻手动交通和费用；清除受影响交通前确认。
-- 乐观锁冲突提示、用户修改串行化及持久化Docker配置。
-
-没有原生客户端、自动路线/换汇、离线编辑、永久删除、公网隧道。
-
-## 文档入口
-
-| 文件 | 内容 |
-|---|---|
-| [使用说明](docs/user-guide.md) | 登录、目的地/图片/费用、计划/交通、打卡归档及错误处理 |
-| [部署说明](docs/deployment.md) | Docker/Portainer、LAN HTTPS、初始化账号、持久化与手动备份 |
-| [本地数据库与 DataGrip](docs/local-development.md) | 独立Docker开发DB、5433连接、专用secret、管理/迁移/启动命令 |
-| [TODO](docs/todo.md) | 发布阻塞、地图/公网延期、后续产品和运维事项 |
-| [免费地图方案对比](docs/map-options.md) | 前端地图插件（MapLibre/Leaflet/高德/Google/OpenLayers）与底图/检索数据源对比及选型建议 |
-| [需求](docs/requirements.md) / [设计](docs/design.md) | 已确认范围、实际路径/模型/API/测试映射 |
-| [变更记录](docs/change-log.md) / [Agent规则](AGENTS.md) | 决策来源、同步闭环及后续开发门禁 |
-| [原始输入](original%20requirement.md) | 历史输入，保留未改 |
-
-## 本地检查命令
-
-需Node.js22。规则测试可直接运行，不需安装包或DB：
+前置条件：**Node.js 22**、**Docker**。
 
 ```sh
-node --experimental-strip-types --test tests/*.test.ts
-```
-
-在获准安装依赖的人工环境完成安装后：
-
-```sh
+# 1. 安装依赖
 npm install
-npm run typecheck
-npm test
-npm run build
-```
 
-本次agent没有重试或绕过此前安装拦截。当前项目已有用户提供的锁文件，需审核并执行构建/安全验证；Docker检测到锁会使用npm ci，尚未验证镜像构建。
-
-无需.env的本项目本地管理脚本（当前数据库已运行，不需重新创建或删除卷）：
-
-```sh
+# 2. 启动本机独立开发数据库（PostgreSQL 16，绑定 127.0.0.1:5433）
 npm run local:db:up
 npm run local:db:check
+
+# 3. 初始化表结构与默认地点目录
 npm run local:db:migrate
-# 按本地文档交互设置APP_USER_NAME/APP_USER_PASSWORD后：
+
+# 4. 创建个人登录账号（密码 12–200 位）
+read -r -p 'App username: ' APP_USER_NAME
+read -r -s -p 'App password: ' APP_USER_PASSWORD
+printf '\n'
+export APP_USER_NAME APP_USER_PASSWORD
 npm run local:user:create
+unset APP_USER_NAME APP_USER_PASSWORD
+
+# 5. 启动本地开发服务（默认 http://localhost:3000）
 npm run local:dev
 ```
 
-DataGrip：127.0.0.1:5433，Database/User均yumeiro_dev；密码只存本机私有Docker secret。详细步骤见本地文档。原db:migrate/user:create/dev脚本仍保留用于显式环境配置。
+常用开发与管理命令：
 
-部署/密码安全设置详见部署文档；不要把真实密码放仓库/截图/聊天。生产默认Secure cookie，必须使用HTTPS。
+```sh
+npm run typecheck         # TypeScript 类型检查
+npm test                  # 运行单元测试
+npm run build             # Next.js 生产构建
+npm run local:db:status   # 查看本地数据库容器状态
+npm run local:db:stop     # 停止本地数据库（保留数据卷）
+```
 
-## 下一步
+> 本地数据库管理工具（如 DataGrip）连接参数：Host `127.0.0.1`、Port `5433`、Database `yumeiro_dev`、User `yumeiro_dev`，密码保存在本机私有文件 `data/local-postgres/password`（macOS 可执行 `node scripts/local-db.mjs copy-password` 复制到剪贴板）。
 
-用local:dev重启Web以注入已验证的本地DB连接，确认health为200，再执行登录/API/浏览器与生产构建验证；最后在获得NAS操作授权后部署、验证LAN与数据恢复。地图选型和公网访问不阻塞本版局域网任务，也不自动启动服务。
+## Docker 部署（自托管 / NAS）
+
+项目提供 `Dockerfile`、`compose.yaml`、`Caddyfile` 与 `.env.example`（包含 `db`、`app`、`proxy` 三个服务，数据库与图片均通过独立命名卷持久化）。
+
+### 1. 准备环境变量
+
+复制 `.env.example` 为 `.env` 并填写本地配置（切勿提交 `.env`）：
+
+| 变量 | 说明 |
+|---|---|
+| `DB_PASSWORD` | 数据库随机强密码（建议 32 位以上纯字母数字） |
+| `APP_HOST` | 局域网访问主机名或 IP（不含协议和端口） |
+| `LAN_BIND_IP` | 宿主监听的局域网接口 IP（默认 `127.0.0.1`） |
+| `HTTPS_PORT` | 对外提供的 HTTPS 端口（默认 `8443`） |
+| `APP_IMAGE` | 应用镜像名称与标签（默认 `yumeiro-train:0.1.0`） |
+| `APP_ORIGIN`（可选） | 支持单个或英文逗号分隔的多个受信任 HTTPS Origin 白名单 |
+| `AMAP_WEB_KEY`（可选） | 配置后中国大陆地址/POI 检索自动切换高德 Web 服务 |
+| `NEXT_PUBLIC_MAP_STYLE_URL`（可选） | 自定义 MapLibre 矢量底图样式 URL |
+
+### 2. 构建并启动服务
+
+```sh
+docker compose config --quiet
+docker compose build app
+docker compose up -d
+docker compose ps
+```
+
+应用启动时会自动执行数据库迁移（`scripts/migrate.mjs`），健康检查地址为 `/api/v1/health`。
+
+### 3. 初始化个人账号
+
+```sh
+read -r -p 'Username: ' APP_USER_NAME
+read -r -s -p 'Password (12-200 chars): ' APP_USER_PASSWORD
+printf '\n'
+export APP_USER_NAME APP_USER_PASSWORD
+docker compose exec -e APP_USER_NAME -e APP_USER_PASSWORD app node scripts/create-user.mjs
+unset APP_USER_NAME APP_USER_PASSWORD
+```
+
+### 4. 信任内网 HTTPS 证书
+
+默认 `Caddyfile` 使用 Caddy 内部 CA 提供局域网 HTTPS。可导出根证书（仅导出 `root.crt`，切勿泄露私钥）并安装信任到使用设备：
+
+```sh
+docker compose cp proxy:/data/caddy/pki/authorities/local/root.crt ./lan-root.crt
+```
+
+随后通过 `https://<APP_HOST>:<HTTPS_PORT>/` 登录使用。升级或重启容器时请勿执行 `docker compose down -v`，以免删除持久化数据卷。
