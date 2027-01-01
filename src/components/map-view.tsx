@@ -29,9 +29,106 @@ export const categoryIcons: Record<string, string> = {
 
 const DEFAULT_MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
 
-function getMapStyle(): string | StyleSpecification {
-  const custom = process.env.NEXT_PUBLIC_MAP_STYLE_URL?.trim();
-  return custom || DEFAULT_MAP_STYLE;
+const GLOBAL_RASTER_STYLE: StyleSpecification = {
+  version: 8,
+  sources: {
+    arcgis: {
+      type: "raster",
+      tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"],
+      tileSize: 256,
+      attribution: "© Esri, HERE, Garmin, OpenStreetMap contributors",
+      maxzoom: 19,
+    },
+  },
+  layers: [
+    {
+      id: "arcgis-raster",
+      type: "raster",
+      source: "arcgis",
+      minzoom: 0,
+      maxzoom: 22,
+    },
+  ],
+};
+
+const CN_FAST_RASTER_STYLE: StyleSpecification = {
+  version: 8,
+  sources: {
+    amap: {
+      type: "raster",
+      tiles: [
+        "https://webrd01.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}",
+        "https://webrd02.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}",
+        "https://webrd03.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}",
+        "https://webrd04.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}",
+      ],
+      tileSize: 256,
+      attribution: "© 高德地图 AutoNavi (GCJ-02)",
+      maxzoom: 18,
+    },
+  },
+  layers: [
+    {
+      id: "amap-raster",
+      type: "raster",
+      source: "amap",
+      minzoom: 0,
+      maxzoom: 20,
+    },
+  ],
+};
+
+export type BasemapMode = "vector" | "global_raster" | "cn_fast";
+
+let cachedVectorReachable: boolean | null = null;
+
+function useBasemapStyle() {
+  const [mode, setMode] = useState<BasemapMode>(() =>
+    cachedVectorReachable === false ? "global_raster" : "vector"
+  );
+  const [autoFallbackNotice, setAutoFallbackNotice] = useState(false);
+
+  useEffect(() => {
+    if (mode !== "vector" || cachedVectorReachable !== null) return;
+    let active = true;
+    const styleUrl = process.env.NEXT_PUBLIC_MAP_STYLE_URL?.trim() || DEFAULT_MAP_STYLE;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 3500);
+    fetch(styleUrl, { signal: ctrl.signal })
+      .then(res => {
+        if (!res.ok) throw new Error("style unreachable");
+        cachedVectorReachable = true;
+      })
+      .catch(() => {
+        cachedVectorReachable = false;
+        if (active) {
+          setMode("global_raster");
+          setAutoFallbackNotice(true);
+        }
+      })
+      .finally(() => clearTimeout(timer));
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      ctrl.abort();
+    };
+  }, [mode]);
+
+  const mapStyle: string | StyleSpecification = useMemo(() => {
+    if (mode === "global_raster") return GLOBAL_RASTER_STYLE;
+    if (mode === "cn_fast") return CN_FAST_RASTER_STYLE;
+    return process.env.NEXT_PUBLIC_MAP_STYLE_URL?.trim() || DEFAULT_MAP_STYLE;
+  }, [mode]);
+
+  function handleStyleError() {
+    if (mode === "vector") {
+      cachedVectorReachable = false;
+      setMode("global_raster");
+      setAutoFallbackNotice(true);
+    }
+  }
+
+  return { mode, setMode, mapStyle, autoFallbackNotice, handleStyleError };
 }
 
 export function locationLabel(location?: TravelLocation): string {
@@ -206,6 +303,7 @@ export function MapPicker({
   const [searchError, setSearchError] = useState("");
   const [candidates, setCandidates] = useState<GeocodingCandidate[] | null>(null);
   const [showOverlayList, setShowOverlayList] = useState(false);
+  const { mode: basemapMode, setMode: setBasemapMode, mapStyle, handleStyleError } = useBasemapStyle();
 
   const parsedLat = Number(latitude);
   const parsedLng = Number(longitude);
@@ -377,11 +475,24 @@ export function MapPicker({
           mapLib={maplibregl}
           workerUrl={MAPLIBRE_WORKER_URL}
           initialViewState={{ longitude: centerLng, latitude: centerLat, zoom: hasPin ? 14 : 11 }}
-          mapStyle={getMapStyle()}
+          mapStyle={mapStyle}
+          onLoad={e => e.target.resize()}
+          onError={handleStyleError}
           onClick={e => void handleMapClick(e)}
           style={{ width: "100%", height: "100%" }}
         >
           <NavigationControl position="top-right" showCompass={false} />
+          <div className="basemap-switcher" onClick={e => e.stopPropagation()}>
+            <select
+              aria-label="切换底图源"
+              value={basemapMode}
+              onChange={e => setBasemapMode(e.target.value as BasemapMode)}
+            >
+              <option value="vector">底图：全球矢量 (OpenFreeMap)</option>
+              <option value="global_raster">底图：全球直连栅格 (免代理通用)</option>
+              <option value="cn_fast">底图：中国大陆极速 (高德 GCJ-02)</option>
+            </select>
+          </div>
           {candidates?.map((c, idx) => {
             const cLat = Number(c.latitude);
             const cLng = Number(c.longitude);
@@ -466,6 +577,7 @@ export function MapOverview({
   const [activeCandidateId, setActiveCandidateId] = useState<string | null>(null);
   const [customClickedPoint, setCustomClickedPoint] = useState<(GeocodingCandidate & { resolving?: boolean }) | null>(null);
   const [drawerCollapsed, setDrawerCollapsed] = useState(false);
+  const { mode: basemapMode, setMode: setBasemapMode, mapStyle, autoFallbackNotice, handleStyleError } = useBasemapStyle();
 
   const positioned = useMemo(() => computeDisplayPositions(destinations), [destinations]);
   const activeDestination = useMemo(
@@ -664,7 +776,9 @@ export function MapOverview({
 
       {tileWarning && (
         <p className="notice" style={{ margin: 0 }}>
-          底图瓦片加载较慢或离线，但已保存的目的地图钉、浮层操作与坐标选点仍可正常使用。
+          {autoFallbackNotice
+            ? "当前网络直连海外矢量底图超时，已自动切换为免代理直连栅格底图（也可在地图左下角切换“国内极速栅格”）。"
+            : "底图瓦片加载较慢，你可在地图左下角切换为“全球直连栅格”或“国内极速栅格”。"}
         </p>
       )}
 
@@ -817,12 +931,30 @@ export function MapOverview({
           mapLib={maplibregl}
           workerUrl={MAPLIBRE_WORKER_URL}
           initialViewState={{ longitude: viewCenter.lng, latitude: viewCenter.lat, zoom: viewCenter.zoom }}
-          mapStyle={getMapStyle()}
+          mapStyle={mapStyle}
+          onLoad={e => e.target.resize()}
           onClick={e => void handleCanvasClick(e)}
-          onError={() => setTileWarning(true)}
+          onError={() => {
+            handleStyleError();
+            setTileWarning(true);
+          }}
           style={{ width: "100%", height: "100%" }}
         >
           <NavigationControl position="top-right" />
+          <div className="basemap-switcher" onClick={e => e.stopPropagation()}>
+            <select
+              aria-label="切换底图源"
+              value={basemapMode}
+              onChange={e => {
+                setTileWarning(false);
+                setBasemapMode(e.target.value as BasemapMode);
+              }}
+            >
+              <option value="vector">底图：全球矢量 (OpenFreeMap)</option>
+              <option value="global_raster">底图：全球直连栅格 (免代理通用)</option>
+              <option value="cn_fast">底图：中国大陆极速 (高德 GCJ-02)</option>
+            </select>
+          </div>
           {searchResult?.candidates.map((cand, index) => {
             const cLat = Number(cand.latitude);
             const cLng = Number(cand.longitude);
