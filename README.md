@@ -60,6 +60,49 @@ npm run local:db:stop     # 停止本地数据库（保留数据卷）
 
 > 本地数据库管理工具（如 DataGrip）连接参数：Host `127.0.0.1`、Port `5433`、Database `yumeiro_dev`、User `yumeiro_dev`，密码保存在本机私有文件 `data/local-postgres/password`（macOS 可执行 `node scripts/local-db.mjs copy-password` 复制到剪贴板）。
 
+## GitHub Actions CI 与镜像发布
+
+工作流位于 `.github/workflows/ci.yml`，监听 `main` 分支的 push：
+
+1. **Verify（自动）**：运行 `npm ci`、`npm run typecheck`、`npm test`、`npm run build`。
+2. **Build and push Docker image（人工审批）**：Verify 通过后进入 `docker-publish` 环境等待审批；批准后才构建 `linux/amd64` 镜像并推送至 Docker Hub，拒绝或取消则不构建、不推送。推送标签为：
+   - `latest`
+   - `package.json` 中的版本号（如 `0.1.0`）
+   - `sha-<短提交SHA>`（固定版本回溯用）
+
+同一时间只保留最新一次发布：新提交到来时，旧的待审批或进行中的发布会被取消。
+
+### 一次性仓库配置
+
+1. GitHub 仓库 **Settings → Environments** 新建 `docker-publish`：
+   - **Required reviewers**：添加你自己的 GitHub 账号（公开仓库免费套餐可用）。
+   - **Deployment branches and tags**：限制为仅 `main`。
+2. 在该 Environment 中添加 Secrets（不要放在仓库级或提交到代码中）：
+   - `DOCKERHUB_USERNAME`：Docker Hub 用户名。
+   - `DOCKERHUB_TOKEN`：Docker Hub Access Token（Read & Write 权限）。
+3. 在 Docker Hub 创建公开仓库 `yumeiro-train`。
+
+### 拉取已发布镜像（含 1ms 拉取加速）
+
+1ms.run 仅提供拉取加速，不接收推送；推送只到 Docker Hub。国内 NAS 拉取时把域名前缀替换为 `docker.1ms.run`，保留命名空间与镜像名：
+
+```sh
+# 默认最新版
+docker pull docker.1ms.run/<DockerHub用户名>/yumeiro-train:latest
+# 或固定版本 / 提交
+docker pull docker.1ms.run/<DockerHub用户名>/yumeiro-train:0.1.0
+docker pull docker.1ms.run/<DockerHub用户名>/yumeiro-train:sha-<短提交SHA>
+```
+
+使用远程镜像部署时，在 `.env` 中把 `APP_IMAGE` 设为对应镜像地址，然后拉取并按镜像启动（保留数据卷，不重新本地构建）：
+
+```sh
+docker compose pull app
+docker compose up -d --no-build
+```
+
+> 1ms 公共加速域名的匿名可用性、限流策略及登录要求以其官方文档为准，本仓库尚未在 NAS 上实测拉取；如不可用，可回退 Docker Hub 或其它镜像加速源，或在 NAS 上改回本地 `docker compose build app`。
+
 ## Docker 部署（自托管 / NAS）
 
 项目提供 `Dockerfile`、`compose.yaml`、`Caddyfile` 与 `.env.example`（包含 `db`、`app`、`proxy` 三个服务，数据库与图片均通过独立命名卷持久化）。
@@ -74,7 +117,7 @@ npm run local:db:stop     # 停止本地数据库（保留数据卷）
 | `APP_HOST` | 局域网访问主机名或 IP（不含协议和端口） |
 | `LAN_BIND_IP` | 宿主监听的局域网接口 IP（默认 `127.0.0.1`） |
 | `HTTPS_PORT` | 对外提供的 HTTPS 端口（默认 `8443`） |
-| `APP_IMAGE` | 应用镜像名称与标签（默认 `yumeiro-train:0.1.0`） |
+| `APP_IMAGE` | 应用镜像名称与标签（默认 `yumeiro-train:0.1.0`；可改为 Docker Hub / `docker.1ms.run/<用户名>/yumeiro-train:<标签>` 已发布镜像） |
 | `APP_ORIGIN`（可选） | 支持单个或英文逗号分隔的多个受信任 HTTPS Origin 白名单 |
 | `AMAP_WEB_KEY`（可选） | 配置后中国大陆地址/POI 检索自动切换高德 Web 服务 |
 | `NEXT_PUBLIC_MAP_STYLE_URL`（可选） | 自定义 MapLibre 矢量底图样式 URL |
