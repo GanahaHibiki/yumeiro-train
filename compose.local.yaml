@@ -1,0 +1,31 @@
+name: yumeiro-train-local
+services:
+  postgres:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_DB: yumeiro_dev
+      POSTGRES_USER: yumeiro_dev
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+    ports:
+      - '127.0.0.1:5433:5432'
+    secrets:
+      - postgres_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U yumeiro_dev -d yumeiro_dev']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: '3' }
+secrets:
+  postgres_password:
+    file: ./data/local-postgres/password
+volumes:
+  postgres_data:
+    name: yumeiro-train-local-postgres-data

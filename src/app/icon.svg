@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg-grad" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e4789a" />
+      <stop offset="52%" stop-color="#c85a7c" />
+      <stop offset="100%" stop-color="#5c7bc4" />
+    </linearGradient>
+    <linearGradient id="window-glow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff8eb" />
+      <stop offset="100%" stop-color="#ffe1a8" />
+    </linearGradient>
+  </defs>
+  <!-- Rounded emblem base -->
+  <rect x="3" y="3" width="58" height="58" rx="17" fill="url(#bg-grad)" />
+  <!-- Vintage ticket inner dashed border -->
+  <rect x="7.5" y="7.5" width="49" height="49" rx="13" stroke="#fff5f8" stroke-opacity="0.42" stroke-width="1.2" stroke-dasharray="3 2.5" />
+  <!-- Starlight & ribbon arc (Little trip around the world) -->
+  <path d="M11 45C21 51 43 51 53 45" stroke="#ffe3a3" stroke-width="2" stroke-linecap="round" />
+  <path d="M15 48.5H49" stroke="#ffffff" stroke-opacity="0.65" stroke-width="1.5" stroke-dasharray="3.5 3.5" stroke-linecap="round" />
+  <!-- Twinkling stars -->
+  <path d="M15 14L16.3 17.2L19.5 18.5L16.3 19.8L15 23L13.7 19.8L10.5 18.5L13.7 17.2L15 14Z" fill="#ffe6a8" />
+  <path d="M49 12L49.9 14.3L52.2 15.2L49.9 16.1L49 18.4L48.1 16.1L45.8 15.2L48.1 14.3L49 12Z" fill="#fff4d4" />
+  <circle cx="33" cy="12.5" r="1.5" fill="#fff4d4" />
+  <!-- Train roof & chimney -->
+  <path d="M29 17.5H35V22H29V17.5Z" rx="1.5" fill="#ffe3a3" />
+  <path d="M18 22C18 19.8 19.8 18 22 18H42C44.2 18 46 19.8 46 22V24H18V22Z" fill="#fff7fa" />
+  <!-- Train carriage body -->
+  <rect x="16" y="23" width="32" height="19" rx="5" fill="#fffafd" stroke="#ffd8e4" stroke-width="1.2" />
+  <!-- Pink strawberry ribbon stripe -->
+  <rect x="16.6" y="35.5" width="30.8" height="3" fill="#e06d91" />
+  <!-- Train windows -->
+  <rect x="20" y="26" width="7" height="7" rx="2" fill="url(#window-glow)" stroke="#d86b8c" stroke-width="1.1" />
+  <rect x="28.5" y="26" width="7" height="7" rx="2" fill="url(#window-glow)" stroke="#d86b8c" stroke-width="1.1" />
+  <rect x="37" y="26" width="7" height="7" rx="2" fill="url(#window-glow)" stroke="#d86b8c" stroke-width="1.1" />
+  <!-- Headlight -->
+  <circle cx="32" cy="19.5" r="2.2" fill="#ffd479" stroke="#fff" stroke-width="0.8" />
+  <!-- Wheels -->
+  <circle cx="22.5" cy="43.5" r="3.2" fill="#523747" stroke="#ffe3a3" stroke-width="1.4" />
+  <circle cx="32" cy="43.5" r="3.2" fill="#523747" stroke="#ffe3a3" stroke-width="1.4" />
+  <circle cx="41.5" cy="43.5" r="3.2" fill="#523747" stroke="#ffe3a3" stroke-width="1.4" />
+</svg>

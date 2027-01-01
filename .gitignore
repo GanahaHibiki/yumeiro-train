@@ -1,0 +1,45 @@
+node_modules/
+.next/
+out/
+.cache/
+.local-home/
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+
+# Local runtime data, credentials, and test artifacts
+data/
+artifacts/
+backups/
+coverage/
+test-results/
+playwright-report/
+*.log
+
+# Local database dumps, Docker image archives, and private certificates/keys
+*.dump
+*.sql.gz
+*.bak
+*.tar
+*.tar.gz
+*.tgz
+lan-root.crt
+*.crt
+*.key
+*.pem
+
+# Local Docker Compose personal overrides
+compose.override.yaml
+compose.override.yml
+compose.local.override.yaml
+compose.local.override.yml
+
+# Local documentation (kept locally, not tracked)
+docs/
+
+# OS & local IDE / DataGrip files
+.DS_Store
+.idea/
+
+original requirement.md

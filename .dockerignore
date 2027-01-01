@@ -1,0 +1,15 @@
+node_modules
+.next
+.git
+.cache
+.local-home
+.env
+.env.*
+data
+artifacts
+backups
+lan-root.crt
+*.tar
+*.tar.gz
+*.tgz
+*.tsbuildinfo

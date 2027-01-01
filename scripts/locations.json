@@ -1,0 +1,13 @@
+[
+{"id":"cn-shanghai","country":"中国","city":"上海","district":null,"parentId":null,"timeZone":"Asia/Shanghai","latitude":"31.2304","longitude":"121.4737"},
+{"id":"cn-shanghai-qingpu","country":"中国","city":"上海","district":"青浦","parentId":"cn-shanghai","timeZone":"Asia/Shanghai","latitude":"31.1506","longitude":"121.1242"},
+{"id":"cn-beijing","country":"中国","city":"北京","district":null,"parentId":null,"timeZone":"Asia/Shanghai","latitude":"39.9042","longitude":"116.4074"},
+{"id":"cn-hangzhou","country":"中国","city":"杭州","district":null,"parentId":null,"timeZone":"Asia/Shanghai","latitude":"30.2741","longitude":"120.1551"},
+{"id":"jp-tokyo","country":"日本","city":"东京","district":null,"parentId":null,"timeZone":"Asia/Tokyo","latitude":"35.6762","longitude":"139.6503"},
+{"id":"jp-osaka","country":"日本","city":"大阪","district":null,"parentId":null,"timeZone":"Asia/Tokyo","latitude":"34.6937","longitude":"135.5023"},
+{"id":"jp-kyoto","country":"日本","city":"京都","district":null,"parentId":null,"timeZone":"Asia/Tokyo","latitude":"35.0116","longitude":"135.7681"},
+{"id":"jp-sapporo","country":"日本","city":"札幌","district":null,"parentId":null,"timeZone":"Asia/Tokyo","latitude":"43.0618","longitude":"141.3545"},
+{"id":"fr-paris","country":"法国","city":"巴黎","district":null,"parentId":null,"timeZone":"Europe/Paris","latitude":"48.8566","longitude":"2.3522"},
+{"id":"gb-london","country":"英国","city":"伦敦","district":null,"parentId":null,"timeZone":"Europe/London","latitude":"51.5074","longitude":"-0.1278"},
+{"id":"us-new-york","country":"美国","city":"纽约","district":null,"parentId":null,"timeZone":"America/New_York","latitude":"40.7128","longitude":"-74.0060"}
+]

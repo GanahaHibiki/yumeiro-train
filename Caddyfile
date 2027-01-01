@@ -1,0 +1,7 @@
+https://{$APP_HOST} {
+  tls internal
+  request_body {
+    max_size 32MB
+  }
+  reverse_proxy app:3000
+}

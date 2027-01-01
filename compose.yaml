@@ -1,0 +1,54 @@
+services:
+  db:
+    image: ${POSTGRES_IMAGE:-postgres:16-bookworm}
+    environment:
+      POSTGRES_DB: yumeiro
+      POSTGRES_USER: yumeiro
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in local environment}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U yumeiro -d yumeiro']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    logging: { driver: json-file, options: { max-size: 10m, max-file: '3' } }
+  app:
+    image: ${APP_IMAGE:-yumeiro-train:0.1.0}
+    build: .
+    environment:
+      DATABASE_URL: postgresql://yumeiro:${DB_PASSWORD}@db:5432/yumeiro
+      APP_ORIGIN: https://${APP_HOST:?Set LAN hostname or IP}:${HTTPS_PORT:-8443}
+      IMAGE_DIR: /data/images
+    volumes:
+      - images:/data/images
+    depends_on:
+      db: { condition: service_healthy }
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+    logging: { driver: json-file, options: { max-size: 10m, max-file: '3' } }
+  proxy:
+    image: ${CADDY_IMAGE:-caddy:2-alpine}
+    environment:
+      APP_HOST: ${APP_HOST}
+    ports:
+      - '${LAN_BIND_IP:-127.0.0.1}:${HTTPS_PORT:-8443}:443'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      app: { condition: service_healthy }
+    restart: unless-stopped
+    logging: { driver: json-file, options: { max-size: 10m, max-file: '3' } }
+volumes:
+  postgres_data:
+  images:
+  caddy_data:
+  caddy_config:

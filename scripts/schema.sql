@@ -1,0 +1,11 @@
+CREATE TABLE IF NOT EXISTS schema_migrations (version text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS users (id uuid PRIMARY KEY, username text UNIQUE NOT NULL, password_hash text NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
+CREATE TABLE IF NOT EXISTS sessions (token_hash text PRIMARY KEY, user_id uuid NOT NULL REFERENCES users(id), expires_at timestamptz NOT NULL);
+CREATE INDEX IF NOT EXISTS sessions_expiry ON sessions(expires_at);
+CREATE TABLE IF NOT EXISTS locations (id text PRIMARY KEY, data jsonb NOT NULL);
+CREATE TABLE IF NOT EXISTS destinations (id uuid PRIMARY KEY, owner_id uuid NOT NULL REFERENCES users(id), data jsonb NOT NULL, version integer NOT NULL DEFAULT 1, updated_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS destinations_owner ON destinations(owner_id);
+CREATE TABLE IF NOT EXISTS images (id uuid PRIMARY KEY, destination_id uuid NOT NULL REFERENCES destinations(id), storage_key text UNIQUE NOT NULL, caption text NOT NULL DEFAULT '', mime_type text NOT NULL, size_bytes integer NOT NULL CHECK(size_bytes > 0), created_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS images_destination ON images(destination_id);
+CREATE TABLE IF NOT EXISTS plans (id uuid PRIMARY KEY, owner_id uuid NOT NULL REFERENCES users(id), data jsonb NOT NULL, version integer NOT NULL DEFAULT 1, updated_at timestamptz NOT NULL DEFAULT now());
+CREATE INDEX IF NOT EXISTS plans_owner ON plans(owner_id);
