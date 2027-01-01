@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useId, useState, type FormEvent } from "react";
 import type { Destination, PlanItem, TravelLocation, TripPlan } from "../lib/types";
 import { CATEGORIES } from "../lib/types";
 import { DestinationForm, locationName } from "../components/destination-form";
@@ -15,25 +15,63 @@ const groupNames = ["即将出发 · 进行中", "尚未定下日期", "过去�
 const categoryIcons: Record<string, string> = { 美食: "🍜", 景点: "🌿", 活动: "🎟", 购物: "🛍", 其他: "✦" };
 
 function BrandLogo() {
+  const uid = useId();
+  const paperId = `${uid}-paper`;
+  const goldId = `${uid}-gold`;
+  const engineId = `${uid}-engine`;
   return (
     <span className="brand-mark" aria-hidden="true">
-      <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <rect x="4.5" y="4.5" width="39" height="39" rx="10" stroke="#fff5f8" strokeOpacity="0.45" strokeWidth="1" strokeDasharray="2.5 2" />
-        <path d="M8 35C16 39.5 32 39.5 40 35" stroke="#ffe3a3" strokeWidth="1.6" strokeLinecap="round" />
-        <path d="M11 37.8H37" stroke="#ffffff" strokeOpacity="0.65" strokeWidth="1.2" strokeDasharray="2.5 2.5" strokeLinecap="round" />
-        <path d="M11.5 10L12.5 12.4L14.9 13.4L12.5 14.4L11.5 16.8L10.5 14.4L8.1 13.4L10.5 12.4L11.5 10Z" fill="#ffe6a8" />
-        <path d="M37 9L37.7 10.7L39.4 11.4L37.7 12.1L37 13.8L36.3 12.1L34.6 11.4L36.3 10.7L37 9Z" fill="#fff4d4" />
-        <path d="M21.5 13H26.5V16.5H21.5V13Z" fill="#ffe3a3" />
-        <path d="M13.5 16.8C13.5 15.1 14.9 13.8 16.5 13.8H31.5C33.1 13.8 34.5 15.1 34.5 16.8V18.2H13.5V16.8Z" fill="#fff7fa" />
-        <rect x="12" y="17.5" width="24" height="14.5" rx="4" fill="#fffafd" stroke="#ffd8e4" strokeWidth="1" />
-        <rect x="12.5" y="27" width="23" height="2.3" fill="#e06d91" />
-        <rect x="15" y="19.8" width="5.2" height="5.2" rx="1.5" fill="#ffecb8" stroke="#d86b8c" strokeWidth="0.9" />
-        <rect x="21.4" y="19.8" width="5.2" height="5.2" rx="1.5" fill="#ffecb8" stroke="#d86b8c" strokeWidth="0.9" />
-        <rect x="27.8" y="19.8" width="5.2" height="5.2" rx="1.5" fill="#ffecb8" stroke="#d86b8c" strokeWidth="0.9" />
-        <circle cx="24" cy="14.8" r="1.6" fill="#ffd479" />
-        <circle cx="17" cy="33.2" r="2.4" fill="#523747" stroke="#ffe3a3" strokeWidth="1.1" />
-        <circle cx="24" cy="33.2" r="2.4" fill="#523747" stroke="#ffe3a3" strokeWidth="1.1" />
-        <circle cx="31" cy="33.2" r="2.4" fill="#523747" stroke="#ffe3a3" strokeWidth="1.1" />
+      <svg viewBox="20 20 216 216" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id={paperId} x1="36" y1="48" x2="220" y2="208" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#fffdf9" />
+            <stop offset="100%" stopColor="#f6e7d2" />
+          </linearGradient>
+          <linearGradient id={goldId} x1="36" y1="48" x2="220" y2="208" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#f2cf88" />
+            <stop offset="50%" stopColor="#dfb05c" />
+            <stop offset="100%" stopColor="#ad782c" />
+          </linearGradient>
+          <linearGradient id={engineId} x1="62" y1="104" x2="156" y2="156" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#554171" />
+            <stop offset="60%" stopColor="#3b2854" />
+            <stop offset="100%" stopColor="#2a1b3d" />
+          </linearGradient>
+        </defs>
+        <g transform="rotate(-7 128 128)">
+          <path d="M32 64C32 57.3726 37.3726 52 44 52H212C218.627 52 224 57.3726 224 64V108C213 108 204 117 204 128C204 139 213 148 224 148V192C224 198.627 218.627 204 212 204H44C37.3726 204 32 198.627 32 192V148C43 148 52 139 52 128C52 117 43 108 32 108V64Z" fill={`url(#${paperId})`} stroke={`url(#${goldId})`} strokeWidth="4" />
+          <rect x="44" y="62" width="168" height="132" rx="6" stroke="#c85679" strokeOpacity="0.5" strokeWidth="1.6" strokeDasharray="4 3" />
+          <line x1="178" y1="62" x2="178" y2="194" stroke="#c85679" strokeOpacity="0.55" strokeWidth="2" strokeDasharray="5 4" />
+          <circle cx="110" cy="128" r="46" fill="#faedf3" stroke="#c85679" strokeWidth="2" />
+          <ellipse cx="110" cy="128" rx="24" ry="46" stroke="#c85679" strokeOpacity="0.3" strokeWidth="1.3" />
+          <path d="M66 112Q110 124 154 112M66 144Q110 132 154 144" stroke="#c85679" strokeOpacity="0.3" strokeWidth="1.3" />
+          <path d="M128 100C118 88 96 86 76 94C92 94 108 96 122 103Z" fill="#c85679" opacity="0.85" />
+          <path d="M116 94C102 82 82 82 66 90" stroke={`url(#${goldId})`} strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M80 77L82.5 84.5L90 87L82.5 89.5L80 97L77.5 89.5L70 87L77.5 84.5L80 77Z" fill="#c85679" />
+          <circle cx="98" cy="84" r="2.4" fill="#dfb05c" />
+          <path d="M62 112H94V119H104C105 113 113 113 114 119H124L122 101H134L131 119H138C141 119 143 121 143 125V138H148L157 150H138V142H66V115H62V112Z" fill={`url(#${engineId})`} />
+          <rect x="72" y="118" width="15" height="11" rx="2" fill="#fffdf9" stroke={`url(#${goldId})`} strokeWidth="1.5" />
+          <line x1="66" y1="134" x2="142" y2="134" stroke="#ed90ba" strokeWidth="2.4" />
+          <line x1="101" y1="119" x2="101" y2="141" stroke={`url(#${goldId})`} strokeWidth="1.7" />
+          <line x1="118" y1="119" x2="118" y2="141" stroke={`url(#${goldId})`} strokeWidth="1.7" />
+          <line x1="134" y1="119" x2="134" y2="141" stroke={`url(#${goldId})`} strokeWidth="1.7" />
+          <line x1="121" y1="101" x2="135" y2="101" stroke={`url(#${goldId})`} strokeWidth="2.8" strokeLinecap="round" />
+          <circle cx="144" cy="125" r="3.2" fill="#dfb05c" />
+          <path d="M142 140L147 149M146 140L152 149" stroke={`url(#${goldId})`} strokeWidth="1.5" />
+          <circle cx="78" cy="147" r="8.5" fill="#3b2854" stroke={`url(#${goldId})`} strokeWidth="2.4" />
+          <circle cx="78" cy="147" r="3" fill="#c85679" />
+          <circle cx="98" cy="147" r="8.5" fill="#3b2854" stroke={`url(#${goldId})`} strokeWidth="2.4" />
+          <circle cx="98" cy="147" r="3" fill="#c85679" />
+          <circle cx="117" cy="148.5" r="6.5" fill="#3b2854" stroke={`url(#${goldId})`} strokeWidth="2.2" />
+          <circle cx="132" cy="148.5" r="6.5" fill="#3b2854" stroke={`url(#${goldId})`} strokeWidth="2.2" />
+          <line x1="74" y1="147" x2="120" y2="148" stroke="#fffdf9" strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M56 156Q110 150 162 156" stroke={`url(#${goldId})`} strokeWidth="3.8" strokeLinecap="round" />
+          <circle cx="195" cy="94" r="11" stroke="#c85679" strokeWidth="2.2" />
+          <path d="M195 86L197.2 91.8L203 94L197.2 96.2L195 102L192.8 96.2L187 94L192.8 91.8L195 86Z" fill="#c85679" />
+          <line x1="187" y1="122" x2="203" y2="122" stroke="#554171" strokeWidth="2.8" strokeLinecap="round" />
+          <line x1="187" y1="132" x2="203" y2="132" stroke="#c85679" strokeWidth="2.8" strokeLinecap="round" />
+          <line x1="187" y1="142" x2="199" y2="142" stroke="#554171" strokeWidth="2.8" strokeLinecap="round" />
+        </g>
       </svg>
     </span>
   );

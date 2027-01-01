@@ -59,18 +59,18 @@ small { font-size: 12px; }
 .brand { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 650; letter-spacing: 1.5px; color: var(--ink); }
 .brand small { display: block; color: var(--muted); font-size: 10px; font-weight: 500; letter-spacing: .4px; margin-top: 2px; }
 .brand-mark {
-  width: 44px;
-  height: 44px;
+  width: 46px;
+  height: 46px;
   flex-shrink: 0;
-  border-radius: 14px 14px 14px 5px;
-  background: linear-gradient(135deg, #e4789a 0%, var(--green) 52%, var(--sky) 100%);
+  border-radius: 13px;
+  background: linear-gradient(135deg, #483366 0%, #261938 100%);
   color: white;
   display: grid;
   place-items: center;
-  box-shadow: 0 6px 16px #c8567930;
+  box-shadow: 0 6px 16px #3b285438, inset 0 0 0 1px #dfb05c55;
   overflow: hidden;
 }
-.brand-mark svg { width: 38px; height: 38px; display: block; }
+.brand-mark svg { width: 42px; height: 42px; display: block; }
 .app-shell { min-height: 100vh; }
 .sidebar {
   width: 242px;
